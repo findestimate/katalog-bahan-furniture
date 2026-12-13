@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Katalog Referensi Material & Perkakas Proyek</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --primary: #ee4d2d;
+      --primary-hover: #d73211;
+      --bg: #f5f6f8;
+      --card-bg: #ffffff;
+      --text-main: #222222;
+      --text-muted: #666666;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg); color: var(--text-main); line-height: 1.5; }
+    header { background: var(--card-bg); border-bottom: 1px solid var(--border); padding: 1.75rem 1rem; text-align: center; }
+    header h1 { font-size: 1.5rem; margin-bottom: 0.4rem; }
+    header p { max-width: 680px; margin: 0 auto; color: var(--text-muted); font-size: 0.92rem; }
+    .controls { max-width: 1100px; margin: 1.25rem auto 0 auto; padding: 0 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
+    .controls input, .controls select { padding: 0.65rem 1rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; background: #fff; min-width: 240px; }
+    .container { max-width: 1100px; margin: 1.25rem auto; padding: 0 1rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .card.highlight { border: 2px solid var(--primary); box-shadow: 0 0 0 4px rgba(238, 77, 45, 0.15); }
+    .card-body { padding: 1.25rem; flex: 1; display: flex; flex-direction: column; }
+    .badge { display: inline-block; align-self: flex-start; background: #fff1ee; color: var(--primary); font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 999px; margin-bottom: 0.6rem; }
+    .card-title { font-size: 1.08rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .card-desc { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.85rem; }
+    .card-price { font-size: 0.98rem; font-weight: 700; color: var(--primary); margin-top: auto; }
+    .action-box { background: #fafafa; border-top: 1px solid var(--border); padding: 1rem 1.25rem; display: flex; align-items: center; gap: 1rem; }
+    .qr-wrapper { background: #fff; padding: 6px; border: 1px solid var(--border); border-radius: 8px; flex-shrink: 0; }
+    .action-info { flex: 1; display: flex; flex-direction: column; gap: 0.5rem; }
+    .scan-hint { font-size: 0.78rem; color: var(--text-muted); line-height: 1.35; }
+    .btn-shopee { display: block; text-align: center; background: var(--primary); color: #fff; text-decoration: none; font-size: 0.9rem; font-weight: 600; padding: 0.65rem 1rem; border-radius: 8px; }
+    .btn-shopee:hover { background: var(--primary-hover); }
+    footer { max-width: 1100px; margin: 2.5rem auto 2rem auto; padding: 1.5rem 1rem 0 1rem; border-top: 1px solid var(--border); text-align: center; font-size: 0.82rem; color: var(--text-muted); }
+    footer p { margin-bottom: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Katalog Referensi Material & Perkakas</h1>
+    <p>Daftar spesifikasi dan referensi tautan pembelian peralatan kerja, komponen mekanik, serta kebutuhan estimasi proyek untuk memudahkan pencocokan anggaran.</p>
+  </header>
+
+  <div class="controls">
+    <input type="text" id="searchInput" placeholder="Cari nama barang atau spesifikasi...">
+    <select id="categoryFilter"><option value="all">Semua Kategori</option></select>
+  </div>
+
+  <main class="container">
+    <div class="grid" id="catalogGrid"></div>
+  </main>
+
+  <footer>
+    <p><strong>Pengungkapan Afiliasi (Affiliate Disclosure):</strong></p>
+    <p>Halaman ini memuat tautan afiliasi Shopee. Pembelian melalui tautan atau pemindaian QR Code di situs ini dapat memberikan komisi bagi pengelola tanpa biaya tambahan bagi pembeli.</p>
+    <p>&copy; 2026 Katalog Referensi Proyek.</p>
+  </footer>
+
+  <script>
+    // DATA PRODUK (Akan kita isi dengan link asli di Tahap 3)
+    const PRODUCTS = [
+      {
+        id: "bor-listrik-13mm",
+        category: "Perkakas Listrik",
+        title: "Mesin Bor Listrik Impact Drill 13mm Variable Speed",
+        description: "Daya 550W–650W, putaran bolak-balik (reversible), cocok untuk pengeboran besi, kayu, dan tembok ringan.",
+        priceRange: "Kisaran Rp 280.000 – Rp 420.000",
+        affiliateUrl: "https://shopee.co.id"
+      },
+      {
+        id: "sigmat-digital-150mm",
+        category: "Alat Ukur",
+        title: "Jangka Sorong Digital Stainless Steel 150mm (0.01mm)",
+        description: "Kaliper ukur ketebalan dan diameter dalam/luar dengan layar LCD serta konversi satuan mm/inci.",
+        priceRange: "Kisaran Rp 85.000 – Rp 145.000",
+        affiliateUrl: "https://shopee.co.id"
+      }
+    ];
+
+    const gridEl = document.getElementById("catalogGrid");
+    const searchInput = document.getElementById("searchInput");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const urlParams = new URLSearchParams(window.location.search);
+    const highlightedId = urlParams.get("item");
+
+    // Deteksi otomatis apakah dibuka dari perangkat Mobile (Android/iOS) atau Desktop (Windows)
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    const categories = [...new Set(PRODUCTS.map(p => p.category))];
+    categories.forEach(cat => {
+      const opt = document.createElement("option");
+      opt.value = cat;
+      opt.textContent = cat;
+      categoryFilter.appendChild(opt);
+    });
+
+    function renderProducts(items) {
+      gridEl.innerHTML = "";
+      items.forEach((product, index) => {
+        const isHighlighted = highlightedId && product.id === highlightedId;
+        const qrContainerId = `qr-code-${index}`;
+        const card = document.createElement("article");
+        card.className = `card ${isHighlighted ? "highlight" : ""}`;
+        card.id = `prod-${product.id}`;
+
+        // Jika dibuka di Android (HP), sembunyikan QR Code dan tampilkan tombol penuh
+        const actionHtml = isMobile
+          ? `<div class="action-box">
+               <div class="action-info">
+                 <a href="${product.affiliateUrl}" target="_blank" rel="nofollow sponsored noopener" class="btn-shopee">
+                   Buka di Aplikasi Shopee
+                 </a>
+               </div>
+             </div>`
+          : `<div class="action-box">
+               <div class="qr-wrapper" id="${qrContainerId}" title="Scan dengan kamera HP"></div>
+               <div class="action-info">
+                 <span class="scan-hint"><strong>Scan QR</strong> via kamera HP agar terbuka di Aplikasi Shopee, atau klik:</span>
+                 <a href="${product.affiliateUrl}" target="_blank" rel="nofollow sponsored noopener" class="btn-shopee">
+                   Buka di Shopee Web
+                 </a>
+               </div>
+             </div>`;
+
+        card.innerHTML = `
+          <div class="card-body">
+            <span class="badge">${product.category}</span>
+            <h2 class="card-title">${product.title}</h2>
+            <p class="card-desc">${product.description}</p>
+            <div class="card-price">${product.priceRange}</div>
+          </div>
+          ${actionHtml}
+        `;
+
+        gridEl.appendChild(card);
+
+        if (!isMobile) {
+          new QRCode(document.getElementById(qrContainerId), {
+            text: product.affiliateUrl,
+            width: 84,
+            height: 84,
+            colorDark: "#111111",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        }
+      });
+
+      if (highlightedId) {
+        const targetEl = document.getElementById(`prod-${highlightedId}`);
+        if (targetEl) targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function filterCatalog() {
+      const keyword = searchInput.value.toLowerCase().trim();
+      const selectedCat = categoryFilter.value;
+      const filtered = PRODUCTS.filter(p => {
+        const matchCat = selectedCat === "all" || p.category === selectedCat;
+        const matchText = p.title.toLowerCase().includes(keyword) || p.description.toLowerCase().includes(keyword);
+        return matchCat && matchText;
+      });
+      renderProducts(filtered);
+    }
+
+    searchInput.addEventListener("input", filterCatalog);
+    categoryFilter.addEventListener("change", filterCatalog);
+    renderProducts(PRODUCTS);
+  </script>
+</body>
+</html>
