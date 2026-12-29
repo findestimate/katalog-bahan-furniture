@@ -710,7 +710,7 @@
       <div class="footer-disclosure">
         <strong>Find Estimate FES</strong> — Portal katalog referensi material, hardware komputer, dan komponen robotik/CNC.
         Sebagian tautan pada halaman ini merupakan tautan afiliasi resmi marketplace; pembelian melalui tautan tersebut dapat memberikan komisi kecil tanpa biaya tambahan bagi Anda.
-        Harga pembelian bisa saja berbeda dari yang ditampilkan disini, sesuai perubahan dari toko ataupun dari kebijakan marketplace.
+        Harga pembelian di Marketplace bisa saja berbeda dari yang ditampilkan disini, sesuai perubahan dari toko ataupun dari kebijakan marketplace.
       </div>
       <div class="footer-links">
         <a href="https://findestimate.github.io/">Home</a>
@@ -932,17 +932,39 @@
 
     async function init() {
       try {
-        const res = await fetch("./products.json", { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        PRODUCTS = Array.isArray(data) ? data : (data.products || []);
+        let items = null;
+        try {
+          const mRes = await fetch("./data/manifest.json", { cache: "no-store" });
+          if (mRes.ok) {
+            const manifest = await mRes.json();
+            const files = Array.isArray(manifest) ? manifest : (manifest.files || []);
+            if (files.length > 0) {
+              const chunks = await Promise.all(
+                files.map(async (url) => {
+                  const r = await fetch(url, { cache: "no-store" });
+                  if (!r.ok) throw new Error(`HTTP ${r.status} pada ${url}`);
+                  const d = await r.json();
+                  return Array.isArray(d) ? d : (d.products || []);
+                })
+              );
+              items = chunks.flat();
+            }
+          }
+        } catch (_) {}
+        if (!items) {
+          const res = await fetch("./products.json", { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          items = Array.isArray(data) ? data : (data.products || []);
+        }
+        PRODUCTS = items;
         heroCountEl.textContent = `${PRODUCTS.length} produk tersedia`;
         populateCategories();
         window.applyFilters();
       } catch (err) {
         heroCountEl.textContent = "Gagal memuat";
-        resultCountEl.textContent = "Gagal memuat products.json";
-        gridEl.innerHTML = `<div class="state-box"><strong>Daftar produk gagal dimuat.</strong><br>Periksa validitas JSON dan pastikan file <code>products.json</code> berada di folder yang sama di GitHub Pages.</div>`;
+        resultCountEl.textContent = "Gagal memuat data katalog";
+        gridEl.innerHTML = `<div class="state-box"><strong>Daftar produk gagal dimuat.</strong><br>Pastikan <code>data/manifest.json</code> (beserta file di dalam <code>data/</code>) atau <code>products.json</code> valid dan sudah ter-deploy ke GitHub Pages.</div>`;
       }
     }
 
