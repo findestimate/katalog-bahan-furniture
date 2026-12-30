@@ -1,6 +1,8 @@
 {
   "files": [
     "./data/engsel-hardware-furnitur.json",
-    "./data/furniture-kayu.json"
+    "./data/furniture-kayu.json",
+    "./data/rel-bbs.json",
+    "./data/rel-tandem.json"
   ]
 }
